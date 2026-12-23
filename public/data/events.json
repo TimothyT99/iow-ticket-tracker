@@ -336,7 +336,7 @@
           "confirmed": false
         }
       ],
-      "notes": "2027 pre-sale: early-bird Tier 1 & Tier 2 (camping) both sold out 25–26 Jun 2026 at £259 all-in (both listed at the same price — Tier 1 was expected to be cheaper). Lineup announced 23 Oct 2026; general sale opened 26 Oct 2026 at £330 (camping and non-camping). £330 is the Ticketmaster listed price, seen 23 Dec 2026; whether checkout adds fees is unconfirmed. Lineup 2 date is still an estimate. Twickets weekend event linked 23 Dec 2026, but Twickets refuses the scraper, so no resale data is collected automatically yet.",
+      "notes": "2027 pre-sale: early-bird Tier 1 & Tier 2 (camping) both sold out 25–26 Jun 2026 at £259 all-in (both listed at the same price — Tier 1 was expected to be cheaper). Lineup announced 23 Oct 2026; general sale opened 26 Oct 2026 at £330 (camping and non-camping). £330 is the Ticketmaster listed price, seen 23 Dec 2026; whether checkout adds fees is unconfirmed. Lineup 2 date is still an estimate. Twickets weekend event linked 23 Dec 2026, but Twickets refuses the scraper, so resale data is not collected automatically. First snapshot 23 Dec 2026, from a page copy supplied by the owner.",
       "baselines": {
         "ticketmasterCurrent": 330.0,
         "ownerEarlyBird": 259.0
