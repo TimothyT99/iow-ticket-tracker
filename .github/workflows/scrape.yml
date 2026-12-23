@@ -44,7 +44,9 @@ jobs:
       - run: echo "scrape.yml updated — scraper runs on schedule/dispatch only, not on push."
 
   scrape:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is now 26.04, which Playwright 1.60 cannot install Chromium on.
+    # Upgrade Playwright before moving this forward.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     if: github.event_name != 'push'
     permissions:
