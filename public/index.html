@@ -430,7 +430,8 @@ const allIn = p => Math.round(+p * (1 + TWICKETS_FEE) * 100) / 100;
 
 // Ticket type classification — mirrors scraper/scrape.js classifyTier()
 // Applied on the fly so historical snapshots without a `type` field are handled correctly.
-const NON_CAMPING_KW  = ['non-camping', 'non camping', 'noncamping', 'no camping', 'non camp', 'not camping'];
+// Stems, not whole words: Twickets cuts long tier names short (e.g. "Weekend Tickets no campin").
+const NON_CAMPING_KW  = ['non-camp', 'non camp', 'noncamp', 'no camp', 'not camp'];
 const CAMPING_KW      = ['camping', 'camp'];
 const GENERAL_ADM_KW  = ['general admission', 'general admit'];
 // Non-ticket items / add-ons that must never count as a standalone weekend ticket (mirror scraper).
@@ -449,12 +450,14 @@ function classifyTier(tier) {
   return 'unknown';
 }
 // Use stored type if present (new snapshots), otherwise classify from tier name (historical).
-// Two guards keep bundles/non-tickets out of the stats even if a stored type is stale:
+// Three guards correct the result even if a stored type is stale:
 //   • a stored 'excluded' type (set by the Jun 2026 data cleanup) → treated as unknown
 //   • an implausibly cheap "weekend ticket" (a lot priced as a total) → treated as unknown
+//   • a stored 'camping' type on a tier that names non-camping (cut-short names, 2026 data) → non_camping
 function listingType(l) {
   let t = l.type || classifyTier(l.tier);
   if (t === 'excluded') return 'unknown';
+  if (t === 'camping' && classifyTier(l.tier) === 'non_camping') t = 'non_camping';
   if ((t === 'camping' || t === 'non_camping') && +l.price < MIN_PLAUSIBLE_PRICE) return 'unknown';
   return t;
 }
