@@ -25,7 +25,7 @@ The tracker is built to run continuously across years and degrade gracefully bet
 - **In season (festival is upcoming):** scraper collects Twickets resale data at the configured cadence; dashboard defaults to that year; buy/sell signals are live.
 - **At festival close:** once `festival.date` has passed, the dashboard automatically switches its default to the next configured year, marks the finished season "— complete", and shows a **🏁 Festival Complete** state instead of a live signal (no more "−N days to festival" nonsense). The finished season's data stays fully browsable via the year selector.
 - **Post-festival / off-season:** the Twickets event page disappears, so the scraper detects there is no configured upcoming festival and **exits 0 cleanly** (no failures, no junk data). An upcoming year that isn't on sale yet shows "isn't on sale yet — tracking starts automatically once tickets go on sale".
-- **Next presale:** the moment you set the next year's `twicketsEventId` + `twicketsUrl` (+ face values) in `events.json`, the scraper **auto-resumes** from the next run and the dashboard flips from the placeholder to live data — no code change required. Event-specific scheduled tasks should be recreated fresh at this point so they bind to the current model.
+- **Next presale:** provided the scrape workflow is enabled (see the runbook, step ④), the moment you set the next year's `twicketsEventId` + `twicketsUrl` (+ face values) in `events.json`, the scraper **auto-resumes** from the next run and the dashboard flips from the placeholder to live data — no code change required. Event-specific scheduled tasks should be recreated fresh at this point so they bind to the current model.
 
 > The scraper targets the *soonest configured festival that hasn't happened yet*, never the calendar year — so it never wastes runs on a finished event and never silently skips next year. Empty markets are recorded as `marketEmpty`, not treated as errors; only an unrecognisable page (DOM change) fails loudly.
 
@@ -144,6 +144,39 @@ On failure, a screenshot is uploaded as a GitHub Actions artifact for debugging.
 
 ---
 
+## Stale-data alert
+
+Warns when price data stops arriving, whatever the cause: GitHub disabled the workflow, the token or
+cron-job.org died, or Twickets changed its page. Nothing in it runs on GitHub Actions.
+
+- **Email:** `/health` on the Netlify site returns `200` when all is well and `503` when it isn't.
+  cron-job.org polls it and emails on failure.
+- **Dashboard:** the same check shows an amber banner across every tab.
+
+| Condition | Alerts when |
+|---|---|
+| Peak (Mar–Jun) | No snapshot for 12 hours (the normal overnight gap is about 7.5) |
+| Off-season (Jul–Feb) | No snapshot for 3 days |
+| Twickets page configured, no data yet | Immediately, until the first snapshot lands |
+| No upcoming festival has a `twicketsUrl` | Never on data age — no snapshots are expected |
+| GitHub itself has disabled the scrape workflow | Always, including off-season |
+| You disabled the workflow by hand | Not in itself; the data-age limits above still apply |
+
+The last check uses GitHub's public API. If GitHub is unreachable or rate-limits the request it is
+skipped, and the data-age check still applies. Limits live in `public/freshness.js`; run `npm test` after changing them.
+
+**Set up the email (once, ~2 minutes)** at [console.cron-job.org](https://console.cron-job.org) → **Create cronjob**:
+1. **Title:** `IoW stale-data alert`
+2. **URL:** `https://YOUR-SITE.netlify.app/health`
+3. **Schedule:** every 6 hours
+4. **Notifications:** tick all three (execution fails, succeeds after failing, job is disabled)
+5. Save and click **Run now**
+
+cron-job.org disables a job after more than 25 consecutive failures, about 6 days at this schedule. If an
+alert went unfixed for that long, re-enable this job as well.
+
+---
+
 ## Setup (one-time, ~25 minutes)
 
 ### 1. Move to your Development folder
@@ -180,12 +213,13 @@ git push -u origin main
 
 ### 4. Set up cron-job.org (15-min reliable scraping)
 
-**4a. Create a GitHub Personal Access Token**
-1. GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic)
-2. Generate new token (classic) — name it `iow-cron-trigger`
-3. Expiry: 90 days (covers the festival season)
-4. Scope: tick **`workflow`** only
-5. Copy the token (shown once only)
+**4a. Create a GitHub fine-grained token**
+1. GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token
+2. Name: `iow-cron-trigger`
+3. Expiration: custom, one year ahead. Put a renewal reminder in your calendar two weeks before it
+4. Repository access: **Only select repositories** → `iow-ticket-tracker`
+5. Permissions → Repository permissions → **Actions: Read and write** (nothing else)
+6. Copy the token (shown once only)
 
 **4b. Create the cron-job.org job**
 1. Log in at [console.cron-job.org](https://console.cron-job.org) → **Create cronjob**
@@ -194,10 +228,14 @@ git push -u origin main
 4. **Schedule:** Custom → Hours: 6–22, Minutes: 0,15,30,45
 5. Advanced → **Request method:** POST
 6. Advanced → **Headers:**
-   - `Authorization` → `Bearer ghp_YOURTOKEN`
+   - `Authorization` → `Bearer YOUR_TOKEN`
    - `Accept` → `application/vnd.github+json`
 7. Advanced → **Body:** `{"ref":"main"}`
-8. Save and click **Run now** to verify — should return `204 No Content`
+8. Notifications: tick **execution fails** and **job is disabled**. An expired token shows up here first:
+   the GitHub fallback keeps data arriving, so the stale-data alert may stay quiet
+9. Save and click **Run now** to verify — should return `204 No Content`
+
+**4c. Create the stale-data alert job** — see [Stale-data alert](#stale-data-alert)
 
 ### 5. Verify everything works
 
@@ -225,9 +263,11 @@ node scrape.js --dry-run # preview only, no file write
 Go to GitHub → Actions → the failed run → scroll to **Artifacts** → download
 `failure-screenshot-XXXXX` to see what Twickets showed the scraper.
 
-### Renew the cron-job.org PAT (every 90 days)
+### Renew the cron-job.org token (yearly)
 1. GitHub → Settings → Developer settings → Personal access tokens → regenerate `iow-cron-trigger`
+   (if it is still the old 90-day classic token, create a fine-grained one instead — Setup step 4a)
 2. cron-job.org → edit the job → update the `Authorization` header with the new token
+3. **Run now** should return `204`. Re-enable the job if cron-job.org had disabled it
 
 ### Record a sell-out or key milestone
 
@@ -319,8 +359,11 @@ real comparison. Commit/push (or just edit `public/data/events.json` directly on
 the daily health-check and the 4×/day Ticketmaster price check. **Create them fresh** rather than
 re-enabling — that binds them to the current model. Point them at the new year's Ticketmaster event URL.
 
-**④ Renew the cron-job.org PAT** if it's within 90 days of expiry (it's a 90-day classic token — see
-the Token RTF for the expiry, and BACKLOG Seq 2 #8 to move to a 1-year fine-grained token).
+**④ Check the pipeline is switched on.** GitHub disables scheduled workflows after 60 days without repo
+activity, so after a quiet off-season: re-enable "Scrape Twickets Ticket Prices" under GitHub → Actions,
+re-enable both cron-job.org jobs if they were disabled, and renew the token if it expires this season
+(see the Token RTF for the expiry). Then open `/health` on the site: it should return `"ok": true`
+after the first scrape.
 
 **⑤ As the season runs:** when a lineup is announced, set the matching entry in
 `years.YYYY.announcements` to `"confirmed": true` with the real date; keep `baselines.ticketmasterCurrent` current.
@@ -364,8 +407,11 @@ iow-ticket-tracker/
 │   └── package-lock.json          ← Required for Actions npm + Playwright cache
 ├── data/                          ← Written by scraper bot
 │   └── snapshots.json             ← All price snapshots (also mirrored to public/data/)
+├── netlify/functions/health.mjs   ← /health endpoint for the stale-data alert
+├── test/                          ← npm test
 ├── public/                        ← What Netlify serves
-│   ├── index.html                 ← Dashboard (single-file, no build step)
+│   ├── index.html                 ← Dashboard (no build step)
+│   ├── freshness.js               ← Stale-data rules, shared by the dashboard and /health
 │   └── data/
 │       ├── snapshots.json         ← Mirror of data/snapshots.json (written by scraper on each run)
 │       └── events.json            ← Single source of truth: festival config, baselines, announcements & historical purchases
@@ -382,7 +428,7 @@ iow-ticket-tracker/
 
 ## Versioning
 
-Code changes use commit messages in the format `type(vX.XXX): description` — e.g. `fix(v1.004): update selectors`. The automated bot commits (`data: snapshot …`) are not versioned. Current code version: **v1.004**.
+Code changes use commit messages in the format `type(vX.XXX): description` — e.g. `fix(v1.004): update selectors`. The automated bot commits (`data: snapshot …`) are not versioned. Current code version: **v1.005**.
 
 To tag a release after a code commit:
 ```bash
