@@ -116,7 +116,7 @@
           }
         },
         "orderTotal": 259.0,
-        "notes": "Tier 1 Pre Sale early bird (camping), bought on on-sale day (25 Jun 2026) at £259 all-in (incl. booking fees), ~12 months before the 2027 festival. Camping vs non-camping is a capacity indicator only — same face price — though it can still affect resale prices. 2027 standard/face value not yet recorded."
+        "notes": "Tier 1 Pre Sale early bird (camping), bought on on-sale day (25 Jun 2026) at £259 all-in (incl. booking fees), ~12 months before the 2027 festival. Camping vs non-camping is a capacity indicator only — same face price — though it can still affect resale prices. 2027 standard price: £330, see years.2027.faceValues."
       }
     }
   },
@@ -301,7 +301,10 @@
       },
       "twicketsEventId": "2119086846737653760",
       "twicketsUrl": "https://www.twickets.live/en/event/2119086846737653760",
-      "faceValues": {},
+      "faceValues": {
+        "adult_camping": 330.0,
+        "adult_non_camping": 330.0
+      },
       "primaryTier": "adult_camping",
       "announcements": [
         {
@@ -312,11 +315,18 @@
           "confirmed": true
         },
         {
-          "date": "2026-10-01",
+          "date": "2026-10-23",
           "type": "lineup_1",
           "label": "Lineup 1",
-          "description": "First headline announcement — update when confirmed",
-          "confirmed": false
+          "description": "Fatboy Slim, Robbie Williams and Kings of Leon announced as headliners",
+          "confirmed": true
+        },
+        {
+          "date": "2026-10-26",
+          "type": "onsale",
+          "label": "General sale",
+          "description": "Standard weekend tickets went on general sale at 8am on Ticketmaster",
+          "confirmed": true
         },
         {
           "date": "2027-02-01",
@@ -326,8 +336,9 @@
           "confirmed": false
         }
       ],
-      "notes": "2027 pre-sale: early-bird Tier 1 & Tier 2 (camping) both sold out 25–26 Jun 2026 at £259 all-in (both listed at the same price — Tier 1 was expected to be cheaper). No further primary on-sale likely until the initial artist lineup is announced (est. Oct 2026). Interim: watch Twickets resale (event not live yet). Still to do when they appear: add twicketsEventId/twicketsUrl + the 2027 standard face value.",
+      "notes": "2027 pre-sale: early-bird Tier 1 & Tier 2 (camping) both sold out 25–26 Jun 2026 at £259 all-in (both listed at the same price — Tier 1 was expected to be cheaper). Lineup announced 23 Oct 2026; general sale opened 26 Oct 2026 at £330 (camping and non-camping). £330 is the Ticketmaster listed price, seen 23 Dec 2026; whether checkout adds fees is unconfirmed. Lineup 2 date is still an estimate. Twickets weekend event linked 23 Dec 2026, but Twickets refuses the scraper, so no resale data is collected automatically yet.",
       "baselines": {
+        "ticketmasterCurrent": 330.0,
         "ownerEarlyBird": 259.0
       },
       "primaryPriceHistory": [
@@ -344,6 +355,13 @@
           "allIn": 259,
           "status": "sold_out",
           "note": "Sold out ~12:30 Fri 26 Jun after ~24h on sale. Same headline price as Tier 1 (£259 all-in) — unusual; normally Tier 2 > Tier 1. Islander pricing ignored."
+        },
+        {
+          "date": "2026-10-26",
+          "tier": "Standard weekend (camping or non-camping)",
+          "listPrice": 330,
+          "status": "on_sale",
+          "note": "General sale opened 8am Mon 26 Oct. £330 listed on Ticketmaster, still on sale 23 Dec 2026. Any checkout fees unconfirmed. Islander pricing ignored."
         }
       ]
     }
