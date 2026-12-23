@@ -427,7 +427,7 @@ iow-ticket-tracker/
 
 ## Versioning
 
-Code changes use commit messages in the format `type(vX.XXX): description` — e.g. `fix(v1.004): update selectors`. The automated bot commits (`data: snapshot …`) are not versioned. Current code version: **v1.004**.
+Code changes use commit messages in the format `type(vX.XXX): description` — e.g. `fix(v1.004): update selectors`. The automated bot commits (`data: snapshot …`) are not versioned. Current code version: **v1.005**.
 
 To tag a release after a code commit:
 ```bash
