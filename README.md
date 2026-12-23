@@ -411,6 +411,7 @@ iow-ticket-tracker/
 ├── test/                          ← npm test
 ├── public/                        ← What Netlify serves
 │   ├── index.html                 ← Dashboard (no build step)
+│   ├── robots.txt                 ← Asks crawlers to skip the data files
 │   ├── freshness.js               ← Stale-data rules, shared by the dashboard and /health
 │   └── data/
 │       ├── snapshots.json         ← Mirror of data/snapshots.json (written by scraper on each run)
@@ -428,7 +429,7 @@ iow-ticket-tracker/
 
 ## Versioning
 
-Code changes use commit messages in the format `type(vX.XXX): description` — e.g. `fix(v1.004): update selectors`. The automated bot commits (`data: snapshot …`) are not versioned. Current code version: **v1.005**.
+Code changes use commit messages in the format `type(vX.XXX): description` — e.g. `fix(v1.004): update selectors`. The automated bot commits (`data: snapshot …`) are not versioned. Current code version: **v1.006**.
 
 To tag a release after a code commit:
 ```bash
@@ -503,3 +504,16 @@ Ticketmaster primary sales are closed. All windows below now refer to Twickets r
 
 The dashboard's **Buy/Sell Signals** tab computes this automatically, comparing all-in resale
 prices against the Ticketmaster reference price.
+
+---
+
+## Terms of use
+
+The dashboard and its data are free for personal, non-commercial use. If you share figures or charts,
+credit "IoW Festival Ticket Tracker" with a link to the site. No scraping, bulk copying or republishing
+of the data without permission. Ticket listings come from Twickets and remain subject to its own terms.
+
+This repository is public but has no open-source licence, so no right to reuse the code or data is granted.
+
+These terms, `public/robots.txt` and the missing cross-origin header in `netlify.toml` discourage copying.
+They cannot prevent it: anything the dashboard loads can still be downloaded.
