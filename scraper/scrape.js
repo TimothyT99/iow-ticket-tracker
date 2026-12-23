@@ -125,6 +125,14 @@ async function scrape(eventConfig) {
 
   const page = await context.newPage();
 
+  // When Twickets refuses the listings request, the page still renders normally with
+  // "0 Available" and an empty list. Its only sign is this console error (seen 23 Dec 2026,
+  // when a phone showed 15 tickets on the same page).
+  let listingsRefused = false;
+  page.on('console', msg => {
+    if (/failed to (fetch|load) listings/i.test(msg.text())) listingsRefused = true;
+  });
+
   try {
     log(`Navigating to ${twicketsUrl}`);
     await page.goto(twicketsUrl, { waitUntil: 'networkidle', timeout: 30000 });
@@ -138,22 +146,23 @@ async function scrape(eventConfig) {
       log('No cookie banner found (or already dismissed)');
     }
 
-    // Wait for the listings CONTAINER first — it renders even when the market is empty.
-    // Waiting for `#tws_ticket-list > li` directly times out on a genuinely empty market
-    // and gets misread as a scrape failure (BACKLOG #7). Distinguish the two cases:
-    //   • container present, no <li>  → empty market → return [] (writes a marketEmpty snapshot)
-    //   • container never appears      → DOM unrecognised / event gone → throw (fail loudly)
+    // Wait for the listings container, then for at least one listing. No listings is always a
+    // failure: a refused page looks the same as an empty market, so "empty" can't be confirmed
+    // and must not be saved as a snapshot.
     try {
-      await page.waitForSelector('#tws_ticket-list', { timeout: 15000 });
+      // 'attached', not the default 'visible': an empty list has zero height, so it never counts as visible
+      await page.waitForSelector('#tws_ticket-list', { state: 'attached', timeout: 15000 });
     } catch {
       throw new Error('Listings container #tws_ticket-list not found — Twickets DOM may have changed or the event page is unavailable.');
     }
     const hasListings = await page.waitForSelector('#tws_ticket-list > li', { timeout: 5000 })
       .then(() => true).catch(() => false);
     if (!hasListings) {
-      log('Listings container present but empty — no tickets on sale right now (marketEmpty).');
-      await browser.close();
-      return [];
+      const err = new Error(listingsRefused
+        ? 'Twickets refused the listings request (probably bot protection). The "0 Available" on the page is not real.'
+        : 'Page shows no listings, and an empty market cannot be told apart from a blocked page. Check the event page by hand.');
+      err.noRetry = true; // repeating the request will not help, and adds load on a site that said no
+      throw err;
     }
     log('Listings loaded');
 
@@ -241,6 +250,14 @@ async function scrape(eventConfig) {
     return classifiedListings;
 
   } catch (err) {
+    // Log what the page actually showed, so the cause is readable in the run log
+    try {
+      const title = await page.title();
+      const text  = (await page.innerText('body')).replace(/\s+/g, ' ').trim().slice(0, 600);
+      log(`Page at failure: url=${page.url()} title="${title}" text="${text}"`);
+    } catch (infoErr) {
+      log(`Could not read page text: ${infoErr.message}`);
+    }
     // Save a screenshot so we can see what Twickets showed on failure
     try {
       const screenshotPath = path.join(__dirname, '..', 'failure-screenshot.png');
@@ -396,6 +413,10 @@ async function main() {
       break; // success — exit retry loop
     } catch (err) {
       log(`Scrape attempt ${attempt}/${MAX_ATTEMPTS} failed: ${err.message}`);
+      if (err.noRetry) {
+        log('Not retrying — exiting with failure. No snapshot saved.');
+        process.exit(1);
+      }
       if (attempt === MAX_ATTEMPTS) {
         log('All attempts exhausted — exiting with failure.');
         process.exit(1);
