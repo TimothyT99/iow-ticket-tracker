@@ -315,6 +315,10 @@ tickets to resell) — wire it up and the scraper auto-starts on its next run:
 Setting `ticketmasterCurrent` also flips the *Reference Purchases* badge from "standard price TBC" to a
 real comparison. Commit/push (or just edit `public/data/events.json` directly on GitHub).
 
+**Check the workflow is still enabled.** GitHub disables scheduled workflows after 60 days without a commit
+(this happened on 26 Aug 2026), and the scraper cannot auto-start while it is disabled. On GitHub, go to
+Actions → "Scrape Twickets Ticket Prices" and click **Enable workflow** if the button is shown.
+
 **③ Recreate the two scheduled tasks** (they were disabled at the previous festival's close):
 the daily health-check and the 4×/day Ticketmaster price check. **Create them fresh** rather than
 re-enabling — that binds them to the current model. Point them at the new year's Ticketmaster event URL.
