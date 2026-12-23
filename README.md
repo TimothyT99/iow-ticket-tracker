@@ -159,7 +159,8 @@ cron-job.org died, or Twickets changed its page. Nothing in it runs on GitHub Ac
 | Off-season (Jul–Feb) | No snapshot for 3 days |
 | Twickets page configured, no data yet | Immediately, until the first snapshot lands |
 | No upcoming festival has a `twicketsUrl` | Never on data age — no snapshots are expected |
-| GitHub reports the scrape workflow as disabled | Always, including off-season |
+| GitHub itself has disabled the scrape workflow | Always, including off-season |
+| You disabled the workflow by hand | Not in itself; the data-age limits above still apply |
 
 The last check uses GitHub's public API. If GitHub is unreachable or rate-limits the request it is
 skipped, and the data-age check still applies. Limits live in `public/freshness.js`; run `npm test` after changing them.

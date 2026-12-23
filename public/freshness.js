@@ -72,7 +72,9 @@
     }
 
     // Reported off-season too: a disabled workflow will not resume when the next season is set up.
-    if (workflowState && workflowState !== 'active') {
+    // 'disabled_manually' is someone's deliberate pause, so it is not a fault in itself; if a
+    // season is being tracked, the data-age check above still catches a pause left on too long.
+    if (workflowState && !['active', 'disabled_manually'].includes(workflowState)) {
       problems.push(`GitHub has the scrape workflow switched off (${workflowState}). Re-enable it at ${WORKFLOW_PAGE}`);
     }
 
