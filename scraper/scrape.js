@@ -144,7 +144,8 @@ async function scrape(eventConfig) {
     //   • container present, no <li>  → empty market → return [] (writes a marketEmpty snapshot)
     //   • container never appears      → DOM unrecognised / event gone → throw (fail loudly)
     try {
-      await page.waitForSelector('#tws_ticket-list', { timeout: 15000 });
+      // 'attached', not the default 'visible': an empty list has zero height, so it never counts as visible
+      await page.waitForSelector('#tws_ticket-list', { state: 'attached', timeout: 15000 });
     } catch {
       throw new Error('Listings container #tws_ticket-list not found — Twickets DOM may have changed or the event page is unavailable.');
     }
