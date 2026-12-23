@@ -413,12 +413,10 @@ git push --tags
 **Historical compat:** Older snapshots without a `type` field on each listing are classified
 on the fly in the dashboard using the same keyword logic, so all historical data displays correctly.
 
-**Empty market vs broken page:** The scraper waits for the listings *container* (`#tws_ticket-list`),
-which renders even when the market is empty. If the container is present but holds 0 listings, a
-snapshot is still written with `marketEmpty: true` (records dry-market periods; Chart.js renders
-clean gaps). If the container never appears, the page structure is unrecognised (event gone or
-Twickets redesigned the DOM) and the run **fails loudly** — so a real breakage is never silently
-logged as an empty market.
+**No listings means failure:** When Twickets refuses the listings request, its page still loads and shows
+"0 Available" with an empty list, exactly like an empty market. The scraper therefore never saves a page with
+no listings. It fails, logs the reason, and does not retry. A `marketEmpty` snapshot is saved only when listings
+loaded but none was an adult weekend ticket.
 
 **Archive vs dashboard split:** `data/snapshots.json` is the complete archive — full listings[]
 data retained forever. `public/data/snapshots.json` is the Netlify-served dashboard copy — 
