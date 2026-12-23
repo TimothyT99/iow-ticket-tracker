@@ -1,0 +1,6 @@
+# The dashboard is open to all. Please leave the raw data files alone.
+# Terms of use are in the dashboard footer.
+User-agent: *
+Disallow: /data/
+Disallow: /snapshots.json
+Disallow: /events.json

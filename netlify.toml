@@ -9,11 +9,12 @@
   directory = "netlify/functions"
   included_files = ["public/data/*.json"]
 
+# No Access-Control-Allow-Origin here, on purpose: browsers then refuse to let other
+# websites read the data files. The dashboard is same-origin, so it is unaffected.
 [[headers]]
   for = "/data/*"
   [headers.values]
     Cache-Control = "no-cache, must-revalidate"
-    Access-Control-Allow-Origin = "*"
 
 [[headers]]
   for = "/*"
