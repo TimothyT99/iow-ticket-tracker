@@ -57,7 +57,8 @@ function log(msg) {
 //      (sellers who specify camping tend to say so explicitly; plain GA is ambiguous but
 //      more likely non-camping. Captured rather than excluded so price data isn't lost.)
 
-const NON_CAMPING_KEYWORDS = ['non-camping', 'non camping', 'noncamping', 'no camping', 'non camp', 'not camping'];
+// Stems, not whole words: Twickets cuts long tier names short (e.g. "Weekend Tickets no campin").
+const NON_CAMPING_KEYWORDS = ['non-camp', 'non camp', 'noncamp', 'no camp', 'not camp'];
 const CAMPING_KEYWORDS     = ['camping', 'camp'];
 const GENERAL_ADMISSION_KW = ['general admission', 'general admit'];
 // Non-ticket items and add-ons that must never count as a standalone weekend ticket.

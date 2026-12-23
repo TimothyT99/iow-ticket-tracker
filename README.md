@@ -55,7 +55,7 @@ in all tables — so any price divergence is measurable over time.
 | Priority | Keyword match | Result |
 |---|---|---|
 | 1 | `glamping`, `ferry`, `car park`, `child`, `coach`, `bus`, `lanyard`, `campervan`, `infant`, `nature calls`, `facilities`, etc. | Excluded |
-| 2 | `non-camping`, `no camping`, `non camp`, etc. | `non_camping` |
+| 2 | `non-camp`, `non camp`, `noncamp`, `no camp`, `not camp` (stems, so cut-short names like "no campin" match) | `non_camping` |
 | 3 | `camping`, `camp` | `camping` |
 | 4 | `general admission`, `general admit` | `non_camping` (confirmed real festival tickets) |
 | 5 | Anything else | Excluded |
