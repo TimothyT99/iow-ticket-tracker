@@ -4,6 +4,7 @@
   "description": "Isle of Wight Festival resale ticket price tracker",
   "private": true,
   "scripts": {
+    "test": "node --test test/*.test.mjs",
     "scrape": "cd scraper && node scrape.js",
     "scrape:dry": "cd scraper && node scrape.js --dry-run",
     "scrape:2027": "cd scraper && node scrape.js --year 2027"
