@@ -854,15 +854,20 @@ function renderMarket(snaps, latest, fv) {
     const lType  = listingType(l);
     const typeBadge = lType === 'non_camping'
       ? `<span class="badge b-yellow" title="Weekend access only — no campsite. Ticketmaster face value differs from camping.">Non-Camp</span>`
-      : `<span class="badge b-blue" title="Weekend + campsite access">Camping</span>`;
+      : lType === 'camping'
+      ? `<span class="badge b-blue" title="Weekend + campsite access">Camping</span>`
+      : `<span class="badge b-grey" title="Bundle or non-entry item, such as parking. Not counted in the stats.">Other</span>`;
+    const tmCell = lType === 'unknown'
+      ? '<span class="badge b-grey">Not counted</span>'
+      : `<span class="badge ${bc}">${tmText}</span>`;
     tbody.innerHTML += `<tr>
       <td>${typeBadge}</td>
       <td>${fmt(+l.price)}</td>
       <td><strong>${fmt(allInPrice)}</strong></td>
       <td>${l.qty}</td>
-      <td><span class="badge ${bc}">${tmText}</span>${l.offers?' <span class="badge b-grey">Offers</span>':''}</td>
+      <td>${tmCell}${l.offers?' <span class="badge b-grey">Offers</span>':''}</td>
       <td class="hide-mob" style="color:var(--text3);font-size:12px">${l.tier}</td>
-      <td class="hide-mob"><span class="bar-spark" style="width:${barW}px;background:${barC}"></span></td>
+      <td class="hide-mob"><span class="bar-spark" style="width:${barW}px;background:${lType === 'unknown' ? 'var(--text3)' : barC}"></span></td>
     </tr>`;
   });
 }
