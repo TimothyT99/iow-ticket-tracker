@@ -241,6 +241,14 @@ async function scrape(eventConfig) {
     return classifiedListings;
 
   } catch (err) {
+    // Log what the page actually showed, so the cause is readable in the run log
+    try {
+      const title = await page.title();
+      const text  = (await page.innerText('body')).replace(/\s+/g, ' ').trim().slice(0, 600);
+      log(`Page at failure: url=${page.url()} title="${title}" text="${text}"`);
+    } catch (infoErr) {
+      log(`Could not read page text: ${infoErr.message}`);
+    }
     // Save a screenshot so we can see what Twickets showed on failure
     try {
       const screenshotPath = path.join(__dirname, '..', 'failure-screenshot.png');
