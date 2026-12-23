@@ -55,6 +55,13 @@ test('no festival on resale: data age is ignored, a disabled workflow is not', (
   assert.match(run(now, null, { events: idle, workflowState: 'disabled_inactivity' }).problems[0], /switched off/);
 });
 
+test('a manual pause is quiet off-season but does not hide stale data', () => {
+  const idle = { years: { 2027: { festival: { date: '2027-06-17' }, twicketsUrl: null } } };
+  const workflowState = 'disabled_manually';
+  assert.equal(run('2026-12-23T12:00:00Z', null, { events: idle, workflowState }).ok, true);
+  assert.equal(run('2026-12-23T12:00:00Z', '2026-12-18T12:00:00Z', { workflowState }).ok, false);
+});
+
 test('replay of the 2026 season fires only during the real 19.5h outage', () => {
   const { snapshots } = read('snapshots.json');
   const season = snapshots.filter(s => s.year === '2026');
