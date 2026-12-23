@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>IoW Festival — Ticket Price Tracker</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="/freshness.js"></script>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
@@ -157,6 +158,9 @@ code { background: var(--bg3); padding: 2px 6px; border-radius: 4px; font-size: 
     <button class="tab" onclick="showTab('sold',this)">💸 Likely Sold</button>
     <button class="tab" onclick="showTab('setup',this)">⚙️ Setup</button>
   </div>
+
+  <!-- Stale-data alert — shown across all tabs and years; rules live in freshness.js -->
+  <div id="staleBanner" role="alert" style="display:none;background:rgba(210,153,34,.12);border:1px solid rgba(210,153,34,.5);border-radius:10px;padding:14px 18px;font-size:13px;color:var(--yellow);margin-bottom:16px;line-height:1.6;"></div>
 
   <!-- Sold-out alert — shown across all tabs when soldOut: true in events.json -->
   <div id="soldOutBanner" style="display:none;background:rgba(248,81,73,.1);border:1px solid rgba(248,81,73,.4);border-radius:10px;padding:14px 18px;font-size:13px;color:#f85149;margin-bottom:16px;line-height:1.6;">
@@ -393,6 +397,18 @@ async function loadData() {
     return;
   }
   init();
+  renderStaleBanner();
+}
+
+async function renderStaleBanner() {
+  const show = workflowState => {
+    const { problems } = Freshness.check({ events: EVENTS, snapshots: SNAPS.snapshots, workflowState });
+    const el = document.getElementById('staleBanner');
+    el.style.display = problems.length ? '' : 'none';
+    el.textContent = '⚠️ ' + problems.join(' ');
+  };
+  show(null);                                   // data age first — needs no network
+  show(await Freshness.fetchWorkflowState());   // then add GitHub's view of the workflow
 }
 
 function init() {

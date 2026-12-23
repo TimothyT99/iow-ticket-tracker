@@ -4,6 +4,11 @@
 # No build step needed — it's a static site
 # Netlify just serves the public/ folder
 
+# /health (stale-data alert) reads the data files deployed alongside it
+[functions]
+  directory = "netlify/functions"
+  included_files = ["public/data/*.json"]
+
 [[headers]]
   for = "/data/*"
   [headers.values]

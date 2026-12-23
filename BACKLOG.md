@@ -116,9 +116,9 @@ These are bugs/failure points that will silently kill year-round tracking. Do fi
 8. 👤 **Replace the 90-day PAT**
    A 90-day classic token guarantees ≥3 silent-failure windows in a year. Create a
    fine-grained PAT, 1-year expiry, scoped to this repo only; update cron-job.org header;
-   set a calendar reminder for renewal. (Claude can draft the steps; token creation is Tim's.)
+   set a calendar reminder for renewal. (Steps are in README Setup 4a; token creation is Tim's.)
 
-9. 🤝 **Stale-data canary**
+9. ✅ **DONE 23 Dec 2026** — **Stale-data canary** — `/health` endpoint on Netlify plus dashboard banner, independent of GitHub Actions. 👤 Emails start once the cron-job.org job in README "Stale-data alert" exists.
    Alert (email or dashboard banner) if no snapshot has landed in N hours during peak /
    N days off-season — catches dead PAT, dead cron-job.org, or broken DOM without
    anyone having to remember to check.
